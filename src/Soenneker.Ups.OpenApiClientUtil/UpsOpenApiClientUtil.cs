@@ -14,6 +14,7 @@ namespace Soenneker.Ups.OpenApiClientUtil;
 /// <inheritdoc cref="IUpsOpenApiClientUtil" />
 public sealed class UpsOpenApiClientUtil : IUpsOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<UpsOpenApiClient> _client;
 
     public UpsOpenApiClientUtil(IUpsOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class UpsOpenApiClientUtil : IUpsOpenApiClientUtil
             var clientProvider = (IUpsOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new UpsOpenApiClient(requestAdapter);
         });
